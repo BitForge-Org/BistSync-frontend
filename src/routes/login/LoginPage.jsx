@@ -5,6 +5,7 @@ import { getRoleHomePath, useAuth } from '../../contexts/AuthContext';
 import { getTenantContext } from '../../utils/tenant';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
+import PageLoader from '../../components/ui/PageLoader';
 
 const ROLE_ORIGINS = {
   SUPER_ADMIN: 'https://super-admin.tabcore.tech',
@@ -55,6 +56,18 @@ export default function LoginPage() {
       setSubmitting(false);
     }
   };
+
+  if (initializing) {
+    return <PageLoader />;
+  }
+
+  if (user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F6F9] text-sm font-semibold text-slate-600">
+        Redirecting to workspace...
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-slate-100 to-slate-200 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4">

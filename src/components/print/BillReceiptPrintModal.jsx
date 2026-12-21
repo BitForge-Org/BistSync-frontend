@@ -248,7 +248,7 @@ export default function BillReceiptPrintModal({
                 <div className="text-center border-t border-dashed border-gray-400 pt-2 space-y-1 text-[10px]">
                   <div>{receipt.cafe.printerFooterText || 'Thank you! Visit again.'}</div>
                   <div className="text-[9px] font-semibold tracking-wide text-gray-500">
-                    Powered by jusTpoS.india
+                    Powered by TabCore • tabcore.tech
                   </div>
                 </div>
               </div>
