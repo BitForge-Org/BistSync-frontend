@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+const buildId = Date.now().toString(36);
+
 export default defineConfig({
   plugins: [react()],
   build: {
@@ -8,6 +10,11 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: 'customer.html',
+      output: {
+        entryFileNames: `assets/[name]-[hash]-${buildId}.js`,
+        chunkFileNames: `assets/[name]-[hash]-${buildId}.js`,
+        assetFileNames: `assets/[name]-[hash]-${buildId}.[ext]`,
+      },
     },
   },
 });
