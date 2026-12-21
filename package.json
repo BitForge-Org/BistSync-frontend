@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:customer": "vite build --config vite.customer.config.js",
+    "build:marketing": "vite build --config vite.marketing.config.js",
     "preview": "vite preview"
   },
   "dependencies": {

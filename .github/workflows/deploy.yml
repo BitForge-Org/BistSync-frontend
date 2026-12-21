@@ -21,5 +21,7 @@ jobs:
             git pull origin main
             npm install
             npm run build
-            sudo chmod -R 755 /var/www/tabcore/frontend/dist
+            npm run build:customer
+            npm run build:marketing
+            sudo chmod -R 755 /var/www/tabcore/frontend/dist /var/www/tabcore/frontend/dist-customer /var/www/tabcore/frontend/dist-marketing
             sudo systemctl reload nginx
