@@ -214,7 +214,7 @@ export default function ManagerTopBarQuickView({
 
       {/* Dropdown Quick-Action Drawer */}
       {openPanel && (
-        <div className="absolute right-0 top-full mt-2 w-[92vw] sm:w-[420px] max-h-[75vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl p-3.5 z-50 space-y-3">
+        <div className="fixed inset-x-3 top-28 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[420px] max-h-[75vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl p-3.5 z-50 space-y-3">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
             <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
               {openPanel === 'READY' && `Orders Ready to Serve (${readyItems.length})`}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { notifyOrderAlert } from '../utils/orderAlerts';
 
 let sharedAudioCtx = null;
 
@@ -96,5 +97,10 @@ export function useSoundAlert() {
     });
   }, []);
 
-  return { isUnlocked, unlockAudio, playChime };
+  return {
+    isUnlocked,
+    unlockAudio,
+    playChime,
+    notifyOrder: (opts) => notifyOrderAlert({ ...opts, playChime }),
+  };
 }
