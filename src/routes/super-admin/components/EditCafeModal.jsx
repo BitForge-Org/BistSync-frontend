@@ -224,26 +224,39 @@ export default function EditCafeModal({ cafeId, onClose, onSaved }) {
                   onChange={(e) => updateField('contactEmail', e.target.value)}
                 />
                 <div className="sm:col-span-2">
-                  <Input
-                    label="Subdomain Slug"
-                    placeholder="e.g. cueandbrew"
-                    value={form.slug}
-                    onChange={(e) =>
-                      updateField(
-                        'slug',
-                        e.target.value
-                          .toLowerCase()
-                          .replace(/[^a-z0-9-]/g, '-')
-                          .replace(/-+/g, '-')
-                      )
-                    }
-                  />
-                  <p className="mt-1 text-[11px] text-slate-500">
-                    Live URL:{' '}
-                    <span className="font-mono font-semibold text-teal-600">
-                      https://{form.slug || 'yourcafe'}.tabcore.tech
-                    </span>
-                  </p>
+                  {details?.slug ? (
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-3 py-2.5">
+                      <span className="block text-xs font-semibold text-slate-500">
+                        Subdomain Slug (Locked · Permanent)
+                      </span>
+                      <p className="mt-0.5 font-mono text-sm font-bold text-teal-600">
+                        https://{details.slug}.tabcore.tech
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <Input
+                        label="Subdomain Slug (One-Time Only)"
+                        placeholder="e.g. cueandbrew"
+                        value={form.slug}
+                        onChange={(e) =>
+                          updateField(
+                            'slug',
+                            e.target.value
+                              .toLowerCase()
+                              .replace(/[^a-z0-9-]/g, '-')
+                              .replace(/-+/g, '-')
+                          )
+                        }
+                      />
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        Permanent (cannot be changed once set) · Live URL:{' '}
+                        <span className="font-mono font-semibold text-teal-600">
+                          https://{form.slug || 'yourcafe'}.tabcore.tech
+                        </span>
+                      </p>
+                    </>
+                  )}
                 </div>
                 <Input
                   label="4-Digit Staff Cancel PIN"

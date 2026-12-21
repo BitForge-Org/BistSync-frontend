@@ -175,33 +175,7 @@ export default function AppShellLayout({
           </div>
         )}
 
-        {/* Role-Filtered Workspace Switcher */}
-        {allowedWorkspaces.length > 1 && (
-          <div className="space-y-1">
-            <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Workspaces
-            </p>
-            {allowedWorkspaces.map((ws) => {
-              const Icon = ws.icon;
-              const isCurrent = location.pathname.startsWith(ws.to);
-              return (
-                <NavLink
-                  key={ws.to}
-                  to={ws.to}
-                  onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
-                    isCurrent
-                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{ws.label}</span>
-                </NavLink>
-              );
-            })}
-          </div>
-        )}
+        {/* Role-Filtered Workspace Switcher removed */}
       </div>
 
       {/* Bottom Staff Profile & Logout */}
