@@ -2,8 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, Layers, Lock, Phone } from 'lucide-react';
 import { getRoleHomePath, useAuth } from '../../contexts/AuthContext';
+import { getTenantContext } from '../../utils/tenant';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
+
+const ROLE_ORIGINS = {
+  SUPER_ADMIN: 'https://super-admin.tabcore.tech',
+  OWNER: 'https://owner.tabcore.tech',
+  MANAGER: 'https://manager.tabcore.tech',
+  WAITER: 'https://waiter.tabcore.tech',
+  KITCHEN: 'https://kitchen.tabcore.tech',
+};
 
 export default function LoginPage() {
   const { user, initializing, login } = useAuth();
@@ -17,7 +26,13 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!initializing && user) {
-      navigate(getRoleHomePath(user.role), { replace: true });
+      const { mode } = getTenantContext();
+      const targetOrigin = ROLE_ORIGINS[user.role];
+      if (mode !== 'LOCAL_HUB' && targetOrigin && targetOrigin !== window.location.origin) {
+        window.location.replace(`${targetOrigin}/`);
+        return;
+      }
+      navigate(mode === 'LOCAL_HUB' ? getRoleHomePath(user.role) : '/', { replace: true });
     }
   }, [initializing, user, navigate]);
 
@@ -27,7 +42,13 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const loggedInUser = await login(phone.trim(), password);
-      navigate(getRoleHomePath(loggedInUser.role), { replace: true });
+      const { mode } = getTenantContext();
+      const targetOrigin = ROLE_ORIGINS[loggedInUser.role];
+      if (mode !== 'LOCAL_HUB' && targetOrigin && targetOrigin !== window.location.origin) {
+        window.location.replace(`${targetOrigin}/`);
+        return;
+      }
+      navigate(mode === 'LOCAL_HUB' ? getRoleHomePath(loggedInUser.role) : '/', { replace: true });
     } catch (err) {
       setError(err.response?.data?.error || 'Unable to sign in. Please check your credentials.');
     } finally {

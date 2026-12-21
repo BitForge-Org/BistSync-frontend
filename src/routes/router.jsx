@@ -15,32 +15,40 @@ const ManagerPage = lazy(() => import('./manager/ManagerPage'));
 const AdminPage = lazy(() => import('./admin/AdminPage'));
 const SuperAdminPage = lazy(() => import('./super-admin/SuperAdminPage'));
 
-const SUBDOMAIN_REDIRECTS = [
-  { prefix: '/super-admin', target: 'https://super-admin.tabcore.tech' },
-  { prefix: '/admin', target: 'https://owner.tabcore.tech' },
-  { prefix: '/owner', target: 'https://owner.tabcore.tech' },
-  { prefix: '/manager', target: 'https://manager.tabcore.tech' },
-  { prefix: '/waiter', target: 'https://waiter.tabcore.tech' },
-  { prefix: '/kitchen', target: 'https://kitchen.tabcore.tech' },
-];
+const ROLE_ORIGINS = {
+  '/super-admin': 'https://super-admin.tabcore.tech',
+  '/admin': 'https://owner.tabcore.tech',
+  '/owner': 'https://owner.tabcore.tech',
+  '/manager': 'https://manager.tabcore.tech',
+  '/waiter': 'https://waiter.tabcore.tech',
+  '/kitchen': 'https://kitchen.tabcore.tech',
+};
 
 function MarketingRedirectGuard({ children }) {
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const { mode } = getTenantContext();
 
-  const match =
-    mode === 'MARKETING'
-      ? SUBDOMAIN_REDIRECTS.find((r) => pathname === r.prefix || pathname.startsWith(`${r.prefix}/`))
+  const matchedEntry =
+    mode !== 'LOCAL_HUB'
+      ? Object.entries(ROLE_ORIGINS).find(
+          ([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+        )
       : null;
 
-  useEffect(() => {
-    if (match) {
-      const subPath = pathname.slice(match.prefix.length) || '/';
-      window.location.href = `${match.target}${subPath}${search}`;
-    }
-  }, [match, pathname, search]);
+  const shouldRedirect =
+    Boolean(matchedEntry) &&
+    typeof window !== 'undefined' &&
+    matchedEntry[1] !== window.location.origin;
 
-  if (match) return null;
+  useEffect(() => {
+    if (shouldRedirect) {
+      const [prefix, targetOrigin] = matchedEntry;
+      const rest = pathname.slice(prefix.length) || '/';
+      window.location.replace(`${targetOrigin}${rest}${search}${hash}`);
+    }
+  }, [shouldRedirect, matchedEntry, pathname, search, hash]);
+
+  if (shouldRedirect) return null;
   return children;
 }
 
