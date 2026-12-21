@@ -50,9 +50,21 @@ export default function TenantMenuPage() {
   if (error || !cafe) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F4F6F9] p-4">
-        <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-6 text-center space-y-2">
-          <h1 className="text-lg font-extrabold text-slate-900">Cafe Unavailable</h1>
-          <p className="text-sm text-slate-600">{error || 'Cafe not found.'}</p>
+        <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-4 shadow-sm">
+          <h1 className="text-xl font-extrabold text-slate-900">Cafe Not Found</h1>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            We couldn&apos;t find a cafe at{' '}
+            <span className="font-mono font-semibold text-slate-800">
+              {slug ? `${slug}.tabcore.tech` : 'this URL'}
+            </span>
+            . Please check the URL or scan the QR code on your table again.
+          </p>
+          <a
+            href="https://tabcore.tech"
+            className="inline-flex items-center justify-center rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-700 transition"
+          >
+            Back to Tabcore
+          </a>
         </div>
       </div>
     );
