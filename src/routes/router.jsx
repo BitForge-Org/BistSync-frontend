@@ -3,7 +3,10 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import ProtectedRoute from '../components/guards/ProtectedRoute';
 import RoleGuard from '../components/guards/RoleGuard';
 import { getRoleHomePath, useAuth } from '../contexts/AuthContext';
+import { getTenantContext } from '../utils/tenant';
 
+const HomePage = lazy(() => import('./home/HomePage'));
+const TenantMenuPage = lazy(() => import('./home/TenantMenuPage'));
 const LoginPage = lazy(() => import('./login/LoginPage'));
 const CustomerQrPage = lazy(() => import('./t/[qrToken]/CustomerQrPage'));
 const WaiterPage = lazy(() => import('./waiter/WaiterPage'));
@@ -12,10 +15,18 @@ const ManagerPage = lazy(() => import('./manager/ManagerPage'));
 const AdminPage = lazy(() => import('./admin/AdminPage'));
 const SuperAdminPage = lazy(() => import('./super-admin/SuperAdminPage'));
 
-function HomeRedirect() {
+function RootEntry() {
   const { user } = useAuth();
-  if (!user) return <Navigate to="/login" replace />;
-  return <Navigate to={getRoleHomePath(user.role)} replace />;
+  const { mode } = getTenantContext();
+
+  if (mode === 'CUSTOMER_MENU') {
+    return <TenantMenuPage />;
+  }
+  if (['OWNER', 'MANAGER', 'WAITER', 'KITCHEN'].includes(mode)) {
+    if (user) return <Navigate to={getRoleHomePath(user.role)} replace />;
+    return <Navigate to="/login" replace />;
+  }
+  return <HomePage />;
 }
 
 export default function AppRouter() {
@@ -46,7 +57,7 @@ export default function AppRouter() {
         </Route>
       </Route>
 
-      <Route path="/" element={<HomeRedirect />} />
+      <Route path="/" element={<RootEntry />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

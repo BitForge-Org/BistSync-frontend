@@ -28,6 +28,8 @@ export default function SuperAdminPage() {
 
   const [addonCategories, setAddonCategories] = useState([]);
   const [loadingCategories, setLoadingCategories] = useState(false);
+  const [demoRequests, setDemoRequests] = useState([]);
+  const [loadingDemos, setLoadingDemos] = useState(false);
   const [catModalOpen, setCatModalOpen] = useState(false);
   const [catForm, setCatForm] = useState(EMPTY_TEMPLATE_CAT);
   const [savingCat, setSavingCat] = useState(false);
@@ -85,6 +87,28 @@ export default function SuperAdminPage() {
     }
   }, []);
 
+  const loadDemoRequests = useCallback(async () => {
+    setLoadingDemos(true);
+    setError('');
+    try {
+      const data = await superAdminApi.getDemoRequests();
+      setDemoRequests(data);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to load demo requests');
+    } finally {
+      setLoadingDemos(false);
+    }
+  }, []);
+
+  const handleUpdateDemoStatus = async (id, status) => {
+    try {
+      const updated = await superAdminApi.updateDemoRequest(id, { status });
+      setDemoRequests((prev) => prev.map((d) => (d.id === id ? updated : d)));
+    } catch (err) {
+      setError(err.response?.data?.error || 'Failed to update demo request status');
+    }
+  };
+
   useEffect(() => {
     loadCafes();
   }, [loadCafes]);
@@ -92,10 +116,12 @@ export default function SuperAdminPage() {
   useEffect(() => {
     if (activeTab === 'addon-categories') {
       loadAddonCategories();
+    } else if (activeTab === 'demo-requests') {
+      loadDemoRequests();
     } else if (activeTab === 'audit') {
       loadLogs(filterCafeId, filterAction);
     }
-  }, [activeTab, filterCafeId, filterAction, loadAddonCategories, loadLogs]);
+  }, [activeTab, filterCafeId, filterAction, loadAddonCategories, loadDemoRequests, loadLogs]);
 
   const filteredCafes = useMemo(() => {
     const q = cafeSearch.trim().toLowerCase();
@@ -349,6 +375,70 @@ export default function SuperAdminPage() {
               </div>
             </form>
           </Modal>
+        </div>
+      )}
+
+      {activeTab === 'demo-requests' && (
+        <div className="space-y-4">
+          <div>
+            <h2 className="text-lg font-bold">Free Demo Requests ({demoRequests.length})</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Leads submitted from the TabCore.Tech home page.
+            </p>
+          </div>
+          {loadingDemos ? (
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500">
+              Loading demo requests...
+            </div>
+          ) : demoRequests.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500">
+              No demo requests yet.
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase text-slate-500">
+                    <tr>
+                      <th className="px-4 py-2.5">Date</th>
+                      <th className="px-4 py-2.5">Name</th>
+                      <th className="px-4 py-2.5">Business</th>
+                      <th className="px-4 py-2.5">Phone</th>
+                      <th className="px-4 py-2.5">Setup</th>
+                      <th className="px-4 py-2.5">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {demoRequests.map((req) => (
+                      <tr key={req.id}>
+                        <td className="px-4 py-2.5 text-xs text-slate-500">
+                          {new Date(req.createdAt).toLocaleDateString()}
+                        </td>
+                        <td className="px-4 py-2.5 font-semibold">{req.name}</td>
+                        <td className="px-4 py-2.5">{req.businessName}</td>
+                        <td className="px-4 py-2.5 font-mono text-xs">{req.phone}</td>
+                        <td className="px-4 py-2.5">
+                          <Badge tone="neutral">{req.deployment}</Badge>
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <select
+                            value={req.status}
+                            onChange={(e) => handleUpdateDemoStatus(req.id, e.target.value)}
+                            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-semibold"
+                          >
+                            <option value="NEW">NEW</option>
+                            <option value="CONTACTED">CONTACTED</option>
+                            <option value="CONVERTED">CONVERTED</option>
+                            <option value="ARCHIVED">ARCHIVED</option>
+                          </select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -1,8 +1,9 @@
-import { Store, FileText, Tag } from 'lucide-react';
+import { Store, FileText, Tag, PhoneCall } from 'lucide-react';
 import AppShellLayout from '../../components/layout/AppShellLayout';
 
 const SUB_NAV = [
   { id: 'cafes', label: 'Registered Cafes', icon: Store },
+  { id: 'demo-requests', label: 'Demo Requests', icon: PhoneCall },
   { id: 'addon-categories', label: 'Global Add-on Categories', icon: Tag },
   { id: 'audit', label: 'Audit Logs', icon: FileText },
 ];

@@ -25,6 +25,12 @@ export const superAdminApi = {
 
   createGlobalAddonCategory: (payload) =>
     axiosClient.post('/super-admin/addon-categories', payload).then((res) => res.data),
+
+  getDemoRequests: () =>
+    axiosClient.get('/super-admin/demo-requests').then((res) => res.data),
+
+  updateDemoRequest: (id, payload) =>
+    axiosClient.patch(`/super-admin/demo-requests/${id}`, payload).then((res) => res.data),
 };
 
 export const listCafesApi = superAdminApi.getCafes;
