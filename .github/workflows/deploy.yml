@@ -1,0 +1,25 @@
+name: Deploy Frontend to EC2
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Frontend to EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            source ~/.bashrc
+            cd /var/www/tabcore/frontend
+            git pull origin main
+            npm install
+            npm run build
+            sudo chmod -R 755 /var/www/tabcore/frontend/dist
+            sudo systemctl reload nginx

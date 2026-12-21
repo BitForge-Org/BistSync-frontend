@@ -24,6 +24,9 @@ export function getTenantContext() {
     return { mode: 'MARKETING', slug: null };
   }
 
+  if (host === 'super-admin.tabcore.tech' || host === 'superadmin.tabcore.tech') {
+    return { mode: 'SUPER_ADMIN', slug: null };
+  }
   if (host === 'owner.tabcore.tech') return { mode: 'OWNER', slug: null };
   if (host === 'manager.tabcore.tech') return { mode: 'MANAGER', slug: null };
   if (host === 'waiter.tabcore.tech') return { mode: 'WAITER', slug: null };
