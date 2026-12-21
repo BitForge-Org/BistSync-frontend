@@ -13,8 +13,13 @@ function getSharedAudioContext() {
   return sharedAudioCtx;
 }
 
+const SOUND_PREF_KEY = 'tabcore_sound_enabled';
+
 export function useSoundAlert() {
   const [isUnlocked, setIsUnlocked] = useState(() => {
+    if (typeof window !== 'undefined' && localStorage.getItem(SOUND_PREF_KEY) === 'true') {
+      return true;
+    }
     const ctx = getSharedAudioContext();
     return Boolean(ctx && ctx.state === 'running');
   });
@@ -33,6 +38,7 @@ export function useSoundAlert() {
         source.connect(ctx.destination);
         source.start(0);
         setIsUnlocked(true);
+        localStorage.setItem(SOUND_PREF_KEY, 'true');
         console.info('[sound] AudioContext unlocked');
         return true;
       }
@@ -79,21 +85,23 @@ export function useSoundAlert() {
       return;
     }
 
-    console.info(`[sound] Playing ${type} chime`);
+    console.info(`[sound] Playing ${type} ringtone`);
     const now = ctx.currentTime;
-    const notes = type === 'ready' ? [659.25, 880] : [523.25, 659.25, 783.99];
-    notes.forEach((freq, idx) => {
+    const baseNotes = type === 'ready' ? [659.25, 880, 1046.5] : [523.25, 659.25, 783.99, 1046.5];
+    const pattern = [...baseNotes, ...baseNotes];
+    pattern.forEach((freq, idx) => {
+      const start = now + idx * 0.16;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.11);
-      gain.gain.setValueAtTime(0.001, now + idx * 0.11);
-      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.11 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.25);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.24, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(now + idx * 0.11);
-      osc.stop(now + idx * 0.11 + 0.26);
+      osc.start(start);
+      osc.stop(start + 0.3);
     });
   }, []);
 
