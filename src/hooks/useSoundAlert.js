@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { notifyOrderAlert } from '../utils/orderAlerts';
+import { registerPushNotifications } from '../utils/pushNotifications';
 
 let sharedAudioCtx = null;
 
@@ -39,6 +40,7 @@ export function useSoundAlert() {
         source.start(0);
         setIsUnlocked(true);
         localStorage.setItem(SOUND_PREF_KEY, 'true');
+        registerPushNotifications().catch(() => {});
         console.info('[sound] AudioContext unlocked');
         return true;
       }
