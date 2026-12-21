@@ -73,6 +73,8 @@ export default function WaiterPage() {
 
   useEffect(() => {
     loadDashboard();
+    const timer = setInterval(() => loadDashboard({ silent: true }), 10000);
+    return () => clearInterval(timer);
   }, [loadDashboard]);
 
   useEffect(() => {

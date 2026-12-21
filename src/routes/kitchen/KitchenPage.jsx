@@ -32,6 +32,8 @@ export default function KitchenPage() {
 
   useEffect(() => {
     loadQueue();
+    const timer = setInterval(() => loadQueue(), 10000);
+    return () => clearInterval(timer);
   }, [loadQueue]);
 
   useEffect(() => {
