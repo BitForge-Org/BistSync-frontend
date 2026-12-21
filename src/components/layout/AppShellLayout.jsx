@@ -253,6 +253,25 @@ export default function AppShellLayout({
           </div>
         )}
 
+        {cafe?.isTrial && (
+          <div className="bg-teal-600 text-white px-4 py-1.5 text-xs font-semibold flex flex-wrap items-center justify-center gap-2">
+            <span>
+              Trial Account —{' '}
+              {cafe.trialEndsAt && new Date(cafe.trialEndsAt) > new Date()
+                ? `${Math.max(1, Math.ceil((new Date(cafe.trialEndsAt) - new Date()) / 86400000))} days left`
+                : 'Trial Expired'}
+            </span>
+            <a
+              href="https://wa.me/919421041540?text=Hi%20TabCore%2C%20I%20would%20like%20to%20upgrade%20my%20trial%20account"
+              target="_blank"
+              rel="noreferrer"
+              className="underline font-bold hover:text-teal-100"
+            >
+              Contact on WhatsApp (+91 94210 41540)
+            </a>
+          </div>
+        )}
+
         {subscriptionBanner && (
           <div
             className={`px-4 py-2 text-xs font-semibold flex items-center justify-center gap-2 ${

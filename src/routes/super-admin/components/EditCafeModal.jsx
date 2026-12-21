@@ -28,6 +28,7 @@ export default function EditCafeModal({ cafeId, onClose, onSaved }) {
     primaryColor: '#D97706',
     themeMode: 'LIGHT',
     planName: 'PRO',
+    slug: '',
     planExpiresAt: '',
     maxTables: '25',
     maxOperationalUsers: '15',
@@ -61,6 +62,7 @@ export default function EditCafeModal({ cafeId, onClose, onSaved }) {
         setDetails(data);
         setForm({
           name: data.name || '',
+          slug: data.slug || '',
           address: data.address || '',
           contactPhone: data.contactPhone || '',
           contactEmail: data.contactEmail || '',
@@ -221,6 +223,28 @@ export default function EditCafeModal({ cafeId, onClose, onSaved }) {
                   value={form.contactEmail}
                   onChange={(e) => updateField('contactEmail', e.target.value)}
                 />
+                <div className="sm:col-span-2">
+                  <Input
+                    label="Subdomain Slug"
+                    placeholder="e.g. cueandbrew"
+                    value={form.slug}
+                    onChange={(e) =>
+                      updateField(
+                        'slug',
+                        e.target.value
+                          .toLowerCase()
+                          .replace(/[^a-z0-9-]/g, '-')
+                          .replace(/-+/g, '-')
+                      )
+                    }
+                  />
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    Live URL:{' '}
+                    <span className="font-mono font-semibold text-teal-600">
+                      https://{form.slug || 'yourcafe'}.tabcore.tech
+                    </span>
+                  </p>
+                </div>
                 <Input
                   label="4-Digit Staff Cancel PIN"
                   maxLength={4}

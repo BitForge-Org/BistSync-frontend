@@ -18,6 +18,9 @@ import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Modal from '../../components/ui/Modal';
 
+const WHATSAPP_URL =
+  'https://wa.me/919421041540?text=Hi%20TabCore%2C%20I%20would%20like%20to%20know%20more%20about%20the%20POS';
+
 const PORTAL_LINKS = [
   { label: 'Owner Portal', href: 'https://owner.tabcore.tech' },
   { label: 'Manager POS', href: 'https://manager.tabcore.tech' },
@@ -135,15 +138,21 @@ export default function HomePage() {
   const [submitted, setSubmitted] = useState(false);
   const [submittingDemo, setSubmittingDemo] = useState(false);
   const [demoError, setDemoError] = useState('');
+  const [trialResult, setTrialResult] = useState(null);
   const [form, setForm] = useState({
-    name: '',
-    businessName: '',
+    cafeName: '',
+    slug: '',
+    city: '',
+    address: '',
+    ownerName: '',
     phone: '',
-    deployment: 'Cloud + Local Hybrid',
+    email: '',
+    password: '',
   });
 
   const handleOpenDemo = () => {
     setSubmitted(false);
+    setTrialResult(null);
     setDemoError('');
     setDemoOpen(true);
   };
@@ -153,10 +162,11 @@ export default function HomePage() {
     setDemoError('');
     setSubmittingDemo(true);
     try {
-      await axiosClient.post('/public/demo-requests', form);
+      const res = await axiosClient.post('/public/trial-signup', form);
+      setTrialResult(res.data);
       setSubmitted(true);
     } catch (err) {
-      setDemoError(err.response?.data?.error || 'Failed to submit demo request. Please try again.');
+      setDemoError(err.response?.data?.error || 'Failed to create trial cafe. Please try again.');
     } finally {
       setSubmittingDemo(false);
     }
@@ -185,7 +195,7 @@ export default function HomePage() {
             <a href="#features" className="hover:text-teal-600 transition">Features</a>
             <a href="#how-it-works" className="hover:text-teal-600 transition">How It Works</a>
             <a href="#pricing" className="hover:text-teal-600 transition">Pricing</a>
-            <a href="/contact" className="hover:text-teal-600 transition">Contact</a>
+            <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="hover:text-teal-600 transition">Contact</a>
           </nav>
 
           <div className="flex items-center gap-2.5">
@@ -212,9 +222,12 @@ export default function HomePage() {
                 </div>
               )}
             </div>
-            <Button size="sm" onClick={handleOpenDemo}>
-              Book a Demo
-            </Button>
+            <a
+              href="https://owner.tabcore.tech"
+              className="text-xs font-bold text-teal-700 hover:underline px-2"
+            >
+              Sign In
+            </a>
           </div>
         </div>
       </header>
@@ -441,9 +454,16 @@ export default function HomePage() {
           </div>
 
           <div className="space-y-2">
-            <p className="font-bold uppercase tracking-wider text-slate-500">Company &amp; Legal</p>
+            <p className="font-bold uppercase tracking-wider text-slate-500">Company &amp; Contact</p>
             <div className="flex flex-col gap-1.5">
-              <a href="/contact" className="hover:text-teal-600 transition">Contact Us</a>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-teal-700 hover:underline"
+              >
+                +91 94210 41540 (WhatsApp only)
+              </a>
               <a href="/privacy" className="hover:text-teal-600 transition">Privacy Policy</a>
               <a href="/terms" className="hover:text-teal-600 transition">Terms of Service</a>
             </div>
@@ -451,76 +471,140 @@ export default function HomePage() {
         </div>
       </footer>
 
-      {/* Book a Demo Modal */}
+      {/* 7-Day Free Trial Signup Modal */}
       <Modal
         open={demoOpen}
         onClose={() => setDemoOpen(false)}
-        title="Register for a Free TabCore.Tech Demo"
+        title="Start Your 7-Day Free Trial Cafe"
+        maxWidth="max-w-xl"
       >
-        {submitted ? (
-          <div className="space-y-4 py-3 text-center">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-teal-600" />
-            <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
-              Demo Request Received!
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              Thank you, <strong>{form.name}</strong>. Our team will reach out on{' '}
-              <strong>{form.phone}</strong> shortly to schedule your{' '}
-              <strong>{form.deployment}</strong> walkthrough.
-            </p>
+        {submitted && trialResult ? (
+          <div className="space-y-4 py-2">
+            <div className="text-center space-y-2">
+              <CheckCircle2 className="mx-auto h-10 w-10 text-teal-600" />
+              <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                {trialResult.cafe?.name} is Live!
+              </h3>
+              <p className="text-xs text-slate-500">
+                7-day trial active · Subdomain:{' '}
+                <span className="font-mono font-bold text-teal-600">
+                  https://{trialResult.cafe?.slug}.tabcore.tech
+                </span>
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-1.5">
+              <p className="font-bold text-slate-800">
+                Owner Login: <span className="font-mono">{trialResult.ownerLogin?.phone}</span> (your chosen password)
+              </p>
+              <p className="font-semibold text-slate-600 pt-1">
+                Generated Staff Logins (password: <span className="font-mono">trial123</span>):
+              </p>
+              <div className="max-h-36 overflow-y-auto space-y-1">
+                {(trialResult.staffLogins || []).map((s) => (
+                  <div key={s.loginId} className="flex justify-between font-mono text-[11px]">
+                    <span>{s.name} ({s.role})</span>
+                    <span className="font-bold">{s.loginId}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <Button onClick={() => setDemoOpen(false)} className="w-full">
               Done
             </Button>
           </div>
         ) : (
-          <form onSubmit={handleDemoSubmit} className="space-y-3.5">
+          <form onSubmit={handleDemoSubmit} className="space-y-3">
+            <div className="rounded-xl bg-teal-50 border border-teal-100 px-3 py-2 text-xs text-teal-800">
+              Includes <strong>1 Owner, 1 Manager, 5 Waiters &amp; 2 Kitchen KDS</strong> accounts for 7 days.
+            </div>
             {demoError && (
               <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700">
                 {demoError}
               </div>
             )}
-            <Input
-              label="Your Name *"
-              required
-              placeholder="e.g. Rahul Sharma"
-              value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-            />
-            <Input
-              label="Cafe / Business Name *"
-              required
-              placeholder="e.g. Cue & Brew Cafe"
-              value={form.businessName}
-              onChange={(e) => setForm((f) => ({ ...f, businessName: e.target.value }))}
-            />
-            <Input
-              label="Phone / WhatsApp Number *"
-              type="tel"
-              required
-              placeholder="e.g. 9876543210"
-              value={form.phone}
-              onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-            />
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">
-                Preferred Setup
-              </label>
-              <select
-                value={form.deployment}
-                onChange={(e) => setForm((f) => ({ ...f, deployment: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-              >
-                <option value="Cloud + Local Hybrid">Cloud + Local Hybrid</option>
-                <option value="Cloud Only">Cloud Only</option>
-                <option value="Local Hub PC Only">Local Hub PC Only</option>
-              </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Input
+                label="Cafe Name *"
+                required
+                placeholder="e.g. Cue & Brew Cafe"
+                value={form.cafeName}
+                onChange={(e) => setForm((f) => ({ ...f, cafeName: e.target.value }))}
+              />
+              <div>
+                <Input
+                  label="Subdomain Slug *"
+                  required
+                  placeholder="e.g. cueandbrew"
+                  value={form.slug}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-'),
+                    }))
+                  }
+                />
+                <p className="mt-0.5 text-[10px] font-mono text-teal-600">
+                  https://{form.slug || 'yourcafe'}.tabcore.tech
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Input
+                label="Owner Name *"
+                required
+                placeholder="e.g. Rahul Sharma"
+                value={form.ownerName}
+                onChange={(e) => setForm((f) => ({ ...f, ownerName: e.target.value }))}
+              />
+              <Input
+                label="Phone Number *"
+                type="tel"
+                required
+                placeholder="e.g. 9876543210"
+                value={form.phone}
+                onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Input
+                label="Email"
+                type="email"
+                placeholder="owner@cafe.in"
+                value={form.email}
+                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+              />
+              <Input
+                label="Password *"
+                type="password"
+                minLength={6}
+                required
+                placeholder="Min 6 characters"
+                value={form.password}
+                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Input
+                label="City"
+                placeholder="e.g. Pune"
+                value={form.city}
+                onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
+              />
+              <Input
+                label="Address"
+                placeholder="Street / Area"
+                value={form.address}
+                onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
+              />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="secondary" onClick={() => setDemoOpen(false)}>
                 Cancel
               </Button>
               <Button type="submit" disabled={submittingDemo}>
-                {submittingDemo ? 'Submitting...' : 'Book Free Demo'}
+                {submittingDemo ? 'Creating Trial...' : 'Create 7-Day Trial Cafe'}
               </Button>
             </div>
           </form>
