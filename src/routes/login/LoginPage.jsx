@@ -6,6 +6,7 @@ import { getTenantContext } from '../../utils/tenant';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import PageLoader from '../../components/ui/PageLoader';
+import TabCoreLogo from '../../components/ui/TabCoreLogo';
 
 const ROLE_ORIGINS = {
   SUPER_ADMIN: 'https://super-admin.tabcore.tech',
@@ -85,18 +86,8 @@ export default function LoginPage() {
           </span>
         </div>
 
-        <div className="mb-6 flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-600 text-white shadow-sm">
-            <Layers className="h-6 w-6" />
-          </div>
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-              TabCore<span className="text-teal-600">.Tech</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              Staff, Manager &amp; Owner Sign In
-            </p>
-          </div>
+        <div className="mb-6">
+          <TabCoreLogo size="lg" subtitle="Staff, Manager & Owner Sign In" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

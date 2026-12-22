@@ -17,6 +17,7 @@ import axiosClient from '../../api/axiosClient';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Modal from '../../components/ui/Modal';
+import TabCoreLogo from '../../components/ui/TabCoreLogo';
 
 const WHATSAPP_URL =
   'https://wa.me/919421041540?text=Hi%20TabCore%2C%20I%20would%20like%20to%20know%20more%20about%20the%20POS';
@@ -177,18 +178,8 @@ export default function HomePage() {
       {/* Sticky Navbar */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <a href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
-              <Layers className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-lg font-extrabold tracking-tight text-slate-900">
-                TabCore<span className="text-teal-600">.Tech</span>
-              </span>
-              <p className="hidden text-[11px] font-medium text-slate-500 sm:block">
-                Custom POS · Cloud &amp; Local
-              </p>
-            </div>
+          <a href="/" className="flex items-center">
+            <TabCoreLogo />
           </a>
 
           <nav className="hidden items-center gap-6 text-sm font-semibold text-slate-600 md:flex">
